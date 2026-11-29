@@ -94,28 +94,25 @@ def generate_synthetic_dataset(
     core = [u for u, p in users.items() if p in ("active", "hub")]
     ignored_users = [u for u, p in users.items() if p == "ignored"]
     non_isolated = [
-        u for u, p in users.items()
-        if p not in ISOLATED_PROFILES and p != "bot"
+        u for u, p in users.items() if p not in ISOLATED_PROFILES and p != "bot"
     ]
     for u in core:
         prof = users[u]
         # партнёры выбираются только из core (активные/хабы): так изолированные
         # профили не включаются в устойчивые диалогические кластеры
         candidates = [v for v in core if v != u]
-        partners = rng.sample(
-            candidates, k=min(len(candidates), rng.randint(4, 8))
-        )
+        partners = rng.sample(candidates, k=min(len(candidates), rng.randint(4, 8)))
         rate = rng.uniform(3.0, 6.0) if prof == "hub" else rng.uniform(1.5, 3.0)
         for p in partners:
             n_msgs = int(rate * days * rng.uniform(0.3, 1.0) / len(partners)) + 2
             for _ in range(n_msgs):
                 t = rnd_time(start, end)
-                push(u, p, f"dm_{min(u,p)}_{max(u,p)}", t, EVENT_DIRECT)
+                push(u, p, f"dm_{min(u, p)}_{max(u, p)}", t, EVENT_DIRECT)
                 # ответная реакция (диалогичность)
                 if rng.random() < 0.7:
                     t2 = t + timedelta(minutes=rng.uniform(1, 240))
                     if t2 < end:
-                        push(p, u, f"dm_{min(u,p)}_{max(u,p)}", t2, EVENT_REPLY)
+                        push(p, u, f"dm_{min(u, p)}_{max(u, p)}", t2, EVENT_REPLY)
         # участие в общем чате
         for _ in range(int(days * rng.uniform(0.5, 1.5))):
             push(u, None, "team_general", rnd_time(start, end), EVENT_GROUP)
@@ -129,13 +126,15 @@ def generate_synthetic_dataset(
         for buddy in buddies:
             for _ in range(rng.randint(2, 4)):  # его редкие личные сообщения
                 t = rnd_time(start, end)
-                push(u, buddy, f"dm_{min(u,buddy)}_{max(u,buddy)}", t, EVENT_DIRECT)
+                push(u, buddy, f"dm_{min(u, buddy)}_{max(u, buddy)}", t, EVENT_DIRECT)
             for _ in range(rng.randint(6, 10)):  # входящие DM + быстрые ответы
                 t = rnd_time(start, end)
-                push(buddy, u, f"dm_{min(u,buddy)}_{max(u,buddy)}", t, EVENT_DIRECT)
+                push(buddy, u, f"dm_{min(u, buddy)}_{max(u, buddy)}", t, EVENT_DIRECT)
                 t2 = t + timedelta(minutes=rng.uniform(1, 30))
                 if t2 < end and rng.random() < 0.85:
-                    push(u, buddy, f"dm_{min(u,buddy)}_{max(u,buddy)}", t2, EVENT_REPLY)
+                    push(
+                        u, buddy, f"dm_{min(u, buddy)}_{max(u, buddy)}", t2, EVENT_REPLY
+                    )
 
     # --- drifting: первая часть периода активна, затем длительное молчание
     for u, prof in users.items():
@@ -149,7 +148,7 @@ def generate_synthetic_dataset(
         for p in partners:
             for _ in range(rng.randint(6, 12)):
                 t = rnd_time(start, mid)
-                push(u, p, f"dm_{min(u,p)}_{max(u,p)}", t, EVENT_DIRECT)
+                push(u, p, f"dm_{min(u, p)}_{max(u, p)}", t, EVENT_DIRECT)
         # единичное «присутствие» в конце периода — формально не изолирован
         # по степени, но временные признаки деградированы
         push(u, None, "team_general", end - timedelta(hours=6), EVENT_GROUP)
@@ -173,7 +172,7 @@ def generate_synthetic_dataset(
         for tg in targets:
             for _ in range(max(2, days)):
                 t = rnd_time(start, end)
-                push(u, tg, f"dm_{min(u,tg)}_{max(u,tg)}", t, EVENT_DIRECT)
+                push(u, tg, f"dm_{min(u, tg)}_{max(u, tg)}", t, EVENT_DIRECT)
 
     # --- bot: рассылка всем без ответного потока
     if with_bot:

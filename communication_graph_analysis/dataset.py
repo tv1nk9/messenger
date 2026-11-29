@@ -50,7 +50,14 @@ def save_messages_csv(messages: Iterable[MessageRecord], path: str | Path) -> No
     with open(p, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(
-            ["sender", "recipient", "chat_id", "timestamp", "event_type", "length_chars"]
+            [
+                "sender",
+                "recipient",
+                "chat_id",
+                "timestamp",
+                "event_type",
+                "length_chars",
+            ]
         )
         for m in messages:
             w.writerow(

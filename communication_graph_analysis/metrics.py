@@ -39,26 +39,28 @@ class NodeMetrics:
     """Вектор признаков пользователя для критериев изоляции."""
 
     user: str
-    out_degree: int = 0            # число уникальных адресатов
-    in_degree: int = 0             # число уникальных отправителей ему
-    out_weight: int = 0            # всего исходящих сообщений
-    in_weight: int = 0             # всего входящих сообщений
+    out_degree: int = 0  # число уникальных адресатов
+    in_degree: int = 0  # число уникальных отправителей ему
+    out_weight: int = 0  # всего исходящих сообщений
+    in_weight: int = 0  # всего входящих сообщений
     personal_out_weight: int = 0
     personal_in_weight: int = 0
     total_weight: int = 0
-    mutual_partners: int = 0       # партнёры с двусторонней связью
-    reply_in_weight: int = 0       # ответов ПРИШЛО пользователю (v→u reply_weight? см. ниже)
-    reply_out_weight: int = 0      # ответов ОТПРАВИЛ пользователь
+    mutual_partners: int = 0  # партнёры с двусторонней связью
+    reply_in_weight: int = 0  # ответов ПРИШЛО пользователю (v→u reply_weight? см. ниже)
+    reply_out_weight: int = 0  # ответов ОТПРАВИЛ пользователь
     degree_centrality: float = 0.0
     betweenness: float = 0.0
     closeness: float = 0.0
     pagerank: float = 0.0
     clustering: float = 0.0
-    active_days: int = 0           # дней с исходящими сообщениями
+    active_days: int = 0  # дней с исходящими сообщениями
     last_seen_gap_days: float = 0.0  # дни молчания до конца наблюдения
-    silence_gaps: list[float] = field(default_factory=list)  # межсообщенческие паузы (дни)
+    silence_gaps: list[float] = field(
+        default_factory=list
+    )  # межсообщенческие паузы (дни)
     max_silence_days: float = 0.0
-    mean_burstiness: float = 0.0   # неравномерность потока сообщений (Fano-подобная)
+    mean_burstiness: float = 0.0  # неравномерность потока сообщений (Fano-подобная)
 
 
 def _undigraph(g: nx.DiGraph) -> nx.Graph:
@@ -106,12 +108,10 @@ def compute_node_metrics(cg: CommunicationGraph) -> dict[str, NodeMetrics]:
             d["reply_weight"] for _, _, d in g.in_edges(u, data=True)
         )
         partners_out = {
-            v for _, v, d in g.out_edges(u, data=True)
-            if d["personal_weight"] > 0
+            v for _, v, d in g.out_edges(u, data=True) if d["personal_weight"] > 0
         }
         partners_in = {
-            v for v, _, d in g.in_edges(u, data=True)
-            if d["personal_weight"] > 0
+            v for v, _, d in g.in_edges(u, data=True) if d["personal_weight"] > 0
         }
         m.mutual_partners = len(partners_out & partners_in)
         deg = m.out_degree + m.in_degree
@@ -127,9 +127,7 @@ def compute_node_metrics(cg: CommunicationGraph) -> dict[str, NodeMetrics]:
         # если исходящих нет — используем входящие события как «присутствие»
         if not all_ts:
             all_ts = sorted(
-                t
-                for _, v, d in g.in_edges(u, data=True)
-                for t in d["timestamps"]
+                t for _, v, d in g.in_edges(u, data=True) for t in d["timestamps"]
             )
         m.active_days = len({t.date() for t in all_ts})
         tr = cg.time_range
@@ -137,9 +135,10 @@ def compute_node_metrics(cg: CommunicationGraph) -> dict[str, NodeMetrics]:
             last = nd["last_seen"] or (all_ts[-1] if all_ts else tr[0])
             m.last_seen_gap_days = (tr[1] - last).total_seconds() / 86400.0
         if len(all_ts) >= 2:
-            gaps = np.diff(
-                np.array([t.timestamp() for t in all_ts], dtype=float)
-            ) / 86400.0
+            gaps = (
+                np.diff(np.array([t.timestamp() for t in all_ts], dtype=float))
+                / 86400.0
+            )
             m.silence_gaps = gaps.tolist()
             m.max_silence_days = float(gaps.max())
             # burstiness: (sigma^2 - mu)/mu по дневным объёмам (0 = пуассоновский)
@@ -178,14 +177,14 @@ def compute_global_metrics(cg: CommunicationGraph) -> GlobalMetrics:
     strong = list(nx.strongly_connected_components(g))
     largest = max((len(c) for c in weak), default=0)
     try:
-        apl = nx.average_shortest_path_length(
-            nx.DiGraph.subgraph(g, max(weak, key=len))
-        ) if weak and len(max(weak, key=len)) > 1 else None
+        apl = (
+            nx.average_shortest_path_length(nx.DiGraph.subgraph(g, max(weak, key=len)))
+            if weak and len(max(weak, key=len)) > 1
+            else None
+        )
     except nx.NetworkXError:  # pragma: no cover
         apl = None
-    zero_deg = sum(
-        1 for u in g.nodes() if g.in_degree(u) == 0 and g.out_degree(u) == 0
-    )
+    zero_deg = sum(1 for u in g.nodes() if g.in_degree(u) == 0 and g.out_degree(u) == 0)
     return GlobalMetrics(
         n_users=n,
         n_messages=len(cg.messages),

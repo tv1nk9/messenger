@@ -44,8 +44,8 @@ class MessageRecord:
     """Атомарное событие обмена сообщениями (строка лога мессенджера)."""
 
     sender: str
-    recipient: str | None          # None для групповых сообщений
-    chat_id: str                   # идентификатор диалога/группы
+    recipient: str | None  # None для групповых сообщений
+    chat_id: str  # идентификатор диалога/группы
     timestamp: datetime
     event_type: str = EVENT_DIRECT
     length_chars: int = 0
@@ -66,11 +66,11 @@ class CommunicationEdge:
 
     source: str
     target: str
-    weight: int = 0                          # число сообщений u → v
+    weight: int = 0  # число сообщений u → v
     first_seen: datetime | None = None
     last_seen: datetime | None = None
-    reply_weight: int = 0                    # число ответов (диалогических связей)
-    personal_weight: int = 0                 # direct + reply, без group-шумa
+    reply_weight: int = 0  # число ответов (диалогических связей)
+    personal_weight: int = 0  # direct + reply, без group-шумa
     group_weight: int = 0
     timestamps: list[datetime] = field(default_factory=list)
 
@@ -113,9 +113,7 @@ class CommunicationGraph:
         for m in message_list:
             self.add_message(m)
 
-    def register_chat_members(
-        self, chat_id: str, members: Iterable[str]
-    ) -> None:
+    def register_chat_members(self, chat_id: str, members: Iterable[str]) -> None:
         """Registers explicit chat membership before group events are added."""
         self._members_by_chat.setdefault(chat_id, set()).update(members)
 
@@ -133,7 +131,8 @@ class CommunicationGraph:
         elif msg.event_type == EVENT_GROUP:
             # групповое сообщение транслируется всем остальным участникам чата
             targets = (
-                u for u in self._members_by_chat.get(msg.chat_id, set())
+                u
+                for u in self._members_by_chat.get(msg.chat_id, set())
                 if u != msg.sender
             )
 
@@ -242,9 +241,7 @@ class CommunicationGraph:
             )
 
     # ------------------------------------------------------------- slicing
-    def subgraph_window(
-        self, start: datetime, end: datetime
-    ) -> "CommunicationGraph":
+    def subgraph_window(self, start: datetime, end: datetime) -> "CommunicationGraph":
         """Перестроить граф только по событам в интервале [start, end).
 
         Используется алгоритмом изоляции для анализа временных окон.
@@ -273,9 +270,7 @@ class CommunicationGraph:
         e = self.graph.number_of_edges()
         if e == 0:
             return 0.0
-        mutual = sum(
-            1 for u, v in self.graph.edges() if self.graph.has_edge(v, u)
-        )
+        mutual = sum(1 for u, v in self.graph.edges() if self.graph.has_edge(v, u))
         return mutual / e
 
     def activity_per_day(self, user: str) -> dict:
@@ -325,7 +320,9 @@ class CommunicationGraph:
         )
 
 
-def silience_gap_days(user: str, graph: CommunicationGraph, now: datetime | None = None) -> float:
+def silience_gap_days(
+    user: str, graph: CommunicationGraph, now: datetime | None = None
+) -> float:
     """Время молчания: дни с последнего любого участия пользователя."""
     tr = graph.time_range
     if tr is None:

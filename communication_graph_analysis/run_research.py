@@ -64,7 +64,10 @@ def evaluate(pred: set[str], labels: dict) -> dict:
     f1 = 2 * prec * rec / (prec + rec) if (prec + rec) else 0.0
     acc = (tp + tn) / len(labels) if labels else 0.0
     return {
-        "TP": tp, "FP": fp, "FN": fn, "TN": tn,
+        "TP": tp,
+        "FP": fp,
+        "FN": fn,
+        "TN": tn,
         "precision": round(prec, 3),
         "recall": round(rec, 3),
         "f1": round(f1, 3),
@@ -126,8 +129,14 @@ def main(argv: list[str] | None = None) -> int:
     bots = {a.user for a in assessments if a.is_bot}
     print(f"    Выявлено изолированных: {len(isolated)}; ботов исключено: {len(bots)}")
     print("\n    Топ рисков:")
-    cols = ["score", "isolated", "c1_deficit_initiative",
-            "c2_flow_asymmetry", "c3_temporal_fragmentation", "c4_peripherality"]
+    cols = [
+        "score",
+        "isolated",
+        "c1_deficit_initiative",
+        "c2_flow_asymmetry",
+        "c3_temporal_fragmentation",
+        "c4_peripherality",
+    ]
     print(report.drop(columns=["reasons"]).head(12)[cols].to_string())
 
     # --- Шаг 4. Оценка эффективности и сравнение с базлайнами (задача 4)

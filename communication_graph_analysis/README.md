@@ -59,6 +59,7 @@ from communication_graph_analysis.models import (
     EVENT_DIRECT,
     MessageRecord,
 )
+
 record = MessageRecord(
     sender="employee_01",
     recipient="employee_02",
@@ -93,11 +94,14 @@ record = MessageRecord(
 ```python
 from datetime import datetime, timedelta
 from communication_graph_analysis import CommunicationGraph, MessageRecord
+
 start = datetime(2026, 1, 1, 9, 0)
 messages = [
     MessageRecord("alice", "bob", "dm-1", start),
     MessageRecord(
-        "bob", "alice", "dm-1",
+        "bob",
+        "alice",
+        "dm-1",
         start + timedelta(minutes=10),
         event_type="reply",
     ),
@@ -122,6 +126,7 @@ from communication_graph_analysis import (
     load_messages_csv,
     save_messages_csv,
 )
+
 messages = load_messages_csv("messages.csv")
 graph = CommunicationGraph(messages)
 save_messages_csv(graph.messages, "results/messages-copy.csv")
@@ -132,6 +137,7 @@ from communication_graph_analysis import (
     compute_global_metrics,
     compute_node_metrics,
 )
+
 node_metrics = compute_node_metrics(graph)
 global_metrics = compute_global_metrics(graph)
 alice = node_metrics["alice"]
@@ -162,6 +168,7 @@ from communication_graph_analysis import (
     IsolationConfig,
     detect_isolated_users,
 )
+
 config = IsolationConfig(
     window_days=7,
     score_threshold=0.30,
@@ -174,6 +181,7 @@ for item in assessments:
 `score`. Для табличного представления:
 ```python
 from communication_graph_analysis.isolation_detector import summary_table
+
 report = summary_table(assessments)
 report.to_csv("results/isolation_report.csv")
 ```
@@ -281,6 +289,7 @@ python -m communication_graph_analysis.run_research \
 Пример прямого использования:
 ```python
 from communication_graph_analysis import generate_synthetic_dataset
+
 graph, labels = generate_synthetic_dataset(
     days=30,
     seed=42,
@@ -342,6 +351,7 @@ from communication_graph_analysis import (
     detect_isolated_users,
     load_messages_csv,
 )
+
 messages = load_messages_csv("anonymized_messages.csv")
 graph = CommunicationGraph(messages, window_days=14)
 config = IsolationConfig(
@@ -352,11 +362,13 @@ config = IsolationConfig(
 assessments = detect_isolated_users(graph, config)
 for item in assessments:
     if item.isolated:
-        print({
-            "user": item.user,
-            "score": round(item.score, 3),
-            "reasons": item.reasons,
-        })
+        print(
+            {
+                "user": item.user,
+                "score": round(item.score, 3),
+                "reasons": item.reasons,
+            }
+        )
 ```
 Рекомендуется сохранять не только список срабатываний, но и полный список
 `IsolationAssessment`: он нужен для аудита, сравнения периодов и разбора

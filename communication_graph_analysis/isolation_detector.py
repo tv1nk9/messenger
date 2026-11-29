@@ -61,24 +61,24 @@ class IsolationConfig:
     # --- окно анализа
     window_days: int = 7
     # --- К1: дефицит исходящей инициативы
-    theta_a: float = 0.5          # мин. исходящих сообщений в сутки за окно
-    theta_d: int = 2              # мин. уникальных адресатов за всё наблюдение
+    theta_a: float = 0.5  # мин. исходящих сообщений в сутки за окно
+    theta_d: int = 2  # мин. уникальных адресатов за всё наблюдение
     # --- К2: асимметрия направленности (односторонние контакты)
-    theta_r: float = 0.15         # мин. индекс взаимности потока R(u)
-    mu_out: int = 30              # «норма» объёма исходящих (для f2)
-    mu_in: int = 60               # «норма» объёма входящих (для f2)
-    theta_m: int = 2              # мин. число взаимных диалогических партнёров
+    theta_r: float = 0.15  # мин. индекс взаимности потока R(u)
+    mu_out: int = 30  # «норма» объёма исходящих (для f2)
+    mu_in: int = 60  # «норма» объёма входящих (для f2)
+    theta_m: int = 2  # мин. число взаимных диалогических партнёров
     # --- К3: временная фрагментация
-    theta_s: float = 5.0          # макс. допустимая пауза молчания, дней
-    theta_l: float = 4.0          # макс. время молчания до конца наблюдения
-    theta_e: float = 0.5          # мин. доля активных дней
+    theta_s: float = 5.0  # макс. допустимая пауза молчания, дней
+    theta_l: float = 4.0  # макс. время молчания до конца наблюдения
+    theta_e: float = 0.5  # мин. доля активных дней
     # --- К4: периферийность
-    pagerank_percentile: float = 10.0   # нижний перцентиль PageRank
-    theta_c: float = 0.15               # мин. closeness centrality
+    pagerank_percentile: float = 10.0  # нижний перцентиль PageRank
+    theta_c: float = 0.15  # мин. closeness centrality
     # --- агрегирование
     weights: tuple[float, float, float, float] = (0.30, 0.40, 0.25, 0.05)
     score_threshold: float = 0.30
-    required_criteria: int = 1      # минимум из {К1, К2, К3}
+    required_criteria: int = 1  # минимум из {К1, К2, К3}
     # сотрудники, чьи сообщения являются массовыми рассылками (боты/оповещения)
     exclude_bots: bool = True
     bot_out_degree_share: float = 0.8  # пишет ≥80% коллег без входящих DM
@@ -92,7 +92,7 @@ class IsolationAssessment:
     criterion_c2: bool = False
     criterion_c3: bool = False
     criterion_c4: bool = False
-    f1: float = 0.0               # нормированные степени нарушения 0..1
+    f1: float = 0.0  # нормированные степени нарушения 0..1
     f2: float = 0.0
     f3: float = 0.0
     f4: float = 0.0
@@ -134,8 +134,7 @@ def detect_isolated_users(
     cg: CommunicationGraph,
     config: IsolationConfig | None = None,
 ) -> list[IsolationAssessment]:
-    """Запуск алгоритма: возвращает оценки по всем пользователям,
-    отсортированные по убыванию риска изоляции."""
+    """Запуск алгоритма: возвращает оценки по всем пользователям, отсортированные по убыванию риска изоляции."""
     cfg = config or IsolationConfig()
     metrics = compute_node_metrics(cg)
     if not metrics:
@@ -179,9 +178,7 @@ def detect_isolated_users(
             for _, _, d in g.out_edges(u, data=True)
         )
         avg_out_per_day = win_out / win_days
-        a.criterion_c1 = (
-            avg_out_per_day <= cfg.theta_a or m.out_degree <= cfg.theta_d
-        )
+        a.criterion_c1 = avg_out_per_day <= cfg.theta_a or m.out_degree <= cfg.theta_d
         # степень нарушения: 1 при нулевой активности, плавно убывает
         a.f1 = _clip01(
             0.5 * (1 - _clip01(avg_out_per_day / (2 * cfg.theta_a)))
@@ -198,29 +195,27 @@ def detect_isolated_users(
         # пользователю u) — признак включённого диалога; односторонние потоки
         # (монологи без отклика или только групповой шум) — признак изоляции.
         response_personal = sum(
-            d["reply_weight"] for v, _, d in g.in_edges(u, data=True)
+            d["reply_weight"]
+            for v, _, d in g.in_edges(u, data=True)
             if v != "bot_notice" and g.has_edge(u, v)
         )  # replies from people with whom u has a two-way connection
         reciprocity_idx = min(m.personal_in_weight, m.personal_out_weight) / (
             m.personal_in_weight + m.personal_out_weight + 1
         )
         low_volume = (
-            m.personal_out_weight < cfg.mu_out
-            and m.personal_in_weight < cfg.mu_in
+            m.personal_out_weight < cfg.mu_out and m.personal_in_weight < cfg.mu_in
         )  # почти нет персональной переписки (кроме группового шума)
         no_dialogue = response_personal < 3 and m.mutual_partners <= cfg.theta_m
-        a.criterion_c2 = (
-            (reciprocity_idx <= cfg.theta_r or low_volume) and no_dialogue
-        )
+        a.criterion_c2 = (reciprocity_idx <= cfg.theta_r or low_volume) and no_dialogue
         asym = _clip01(1 - reciprocity_idx / max(cfg.theta_r, 1e-9))
         vol_def = _clip01(
             0.5 * (1 - _clip01(m.out_weight / cfg.mu_out))
             + 0.5 * (1 - _clip01(m.in_weight / cfg.mu_in))
         )
         dial_def = _clip01(1 - response_personal / 3.0)
-        a.f2 = max(asym, vol_def) * max(dial_def, _clip01(
-            1 - m.mutual_partners / (cfg.theta_m + 1)
-        ))
+        a.f2 = max(asym, vol_def) * max(
+            dial_def, _clip01(1 - m.mutual_partners / (cfg.theta_m + 1))
+        )
         if a.criterion_c2:
             if m.personal_in_weight > 3 * max(m.personal_out_weight, 1):
                 kind = "passive receiver (broadcast target)"
@@ -238,8 +233,7 @@ def detect_isolated_users(
         # исходящей активности в первом и последнем окне наблюдения.
         active_ratio = m.active_days / total_days if total_days else 0.0
         silence_bad = (
-            m.max_silence_days >= cfg.theta_s
-            or m.last_seen_gap_days >= cfg.theta_l
+            m.max_silence_days >= cfg.theta_s or m.last_seen_gap_days >= cfg.theta_l
         )
         a.criterion_c3 = silence_bad and active_ratio <= cfg.theta_e
         early_cut = t0 + timedelta(days=max(1.0, total_days / 2))
@@ -271,9 +265,7 @@ def detect_isolated_users(
 
         # ================== К4: периферийность =============================
         if u in giant:
-            a.criterion_c4 = (
-                m.pagerank <= pr_cut and m.closeness <= cfg.theta_c
-            )
+            a.criterion_c4 = m.pagerank <= pr_cut and m.closeness <= cfg.theta_c
             a.f4 = _clip01(
                 0.5 * (1 - _clip01(m.closeness / max(cfg.theta_c, 1e-9)))
                 + 0.5 * (1 - _clip01(m.pagerank / max(pr_cut, 1e-12)))
@@ -287,14 +279,9 @@ def detect_isolated_users(
         # =================== итоговый скоринг ==============================
         b1, b2, b3, b4 = cfg.weights
         a.score = b1 * a.f1 + b2 * a.f2 + b3 * a.f3 + b4 * a.f4
-        base_hits = (
-            int(a.criterion_c1)
-            + int(a.criterion_c2)
-            + int(a.criterion_c3)
-        )
+        base_hits = int(a.criterion_c1) + int(a.criterion_c2) + int(a.criterion_c3)
         a.isolated = (not a.is_bot) and (
-            a.score >= cfg.score_threshold
-            and base_hits >= cfg.required_criteria
+            a.score >= cfg.score_threshold and base_hits >= cfg.required_criteria
         )
         assessments.append(a)
 

@@ -45,20 +45,44 @@ def plot_communication_graph(
 
     fig, ax = plt.subplots(figsize=(11, 8))
     und = nx.Graph(g)
-    nx.draw_networkx_edges(
-        und, pos, ax=ax, alpha=0.35, width=1.0, edge_color="#616161"
-    )
+    nx.draw_networkx_edges(und, pos, ax=ax, alpha=0.35, width=1.0, edge_color="#616161")
     nx.draw_networkx_nodes(g, pos, ax=ax, node_color=colors, node_size=sizes)
     small = [u for u in g.nodes() if g.degree(u) > 0]
-    nx.draw_networkx_labels(g, pos, labels={u: u[-4:] for u in small}, font_size=6, ax=ax)
+    nx.draw_networkx_labels(
+        g, pos, labels={u: u[-4:] for u in small}, font_size=6, ax=ax
+    )
     ax.set_title(title)
     ax.axis("off")
     from matplotlib.lines import Line2D
 
     legend = [
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#42a5f5", markersize=10, label="normal"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#e53935", markersize=10, label="isolated"),
-        Line2D([0], [0], marker="o", color="w", markerfacecolor="#9e9e9e", markersize=10, label="bot/excluded"),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            markerfacecolor="#42a5f5",
+            markersize=10,
+            label="normal",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            markerfacecolor="#e53935",
+            markersize=10,
+            label="isolated",
+        ),
+        Line2D(
+            [0],
+            [0],
+            marker="o",
+            color="w",
+            markerfacecolor="#9e9e9e",
+            markersize=10,
+            label="bot/excluded",
+        ),
     ]
     ax.legend(handles=legend, loc="upper right")
     fig.tight_layout()
@@ -95,7 +119,8 @@ def plot_isolation_scores(
         ax.annotate(
             f"{s:.2f}",
             xy=(xi, s + 0.03),
-            ha="center", fontsize=7,
+            ha="center",
+            fontsize=7,
             color="#b71c1c" if iso else "#333333",
         )
     ax.axhline(0.55, ls="--", c="red", lw=1, label="threshold")
