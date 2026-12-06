@@ -1,8 +1,8 @@
-"""Загрузка и экспорт логов переписки (CSV-формат исследования).
+"""Загрузка и экспорт логов переписки (CSV-формат).
 
 Формат CSV-файла:
     sender,recipient,chat_id,timestamp,event_type,length_chars
-    recipient пуст для групповых сообщений; timestamp в ISO 8601.
+    recipient пуст для групповых сообщений;.
 """
 
 from __future__ import annotations

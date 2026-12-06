@@ -1,46 +1,4 @@
-"""Алгоритм выявления коммуникативной изоляции (задача 3 исследования).
-
-Формальные критерии принадлежности пользователя u к «изолированным»
-(задача 2) построены на четырёх группах признаков, вычисляемых по
-направленному графу G за наблюдаемый период [t0, t1] и по последнему
-временному окну W (скользящее окно длины ``window_days``):
-
-  К1. Дефицит исходящей инициативы:
-        A_out(u) = Σ_{v} w(u→v) / |W|  — среднее число исходящих сообщений в день;
-        D_out(u) = |{v : ∃ ребро u→v в W}| — охват адресатов;
-        признак C1 ⇔ A_out(u) ≤ θ_a  ИЛИ  D_out(u) ≤ θ_d.
-
-  К2. Асимметрия направленности (односторонние контакты):
-        R(u) = min(InW(u), OutW(u)) / (InW(u) + OutW(u) + 1) — индекс
-        взаимности потока; низкий R означает, что u либо только получает
-        рассылки (InW≫OutW), либо только вещает без отклика (OutW≫InW);
-        признак C2 ⇔ R(u) ≤ θ_r  И  mutual(u) ≤ θ_m.
-
-  К3. Временная фрагментация:
-        S(u) — максимальная пауза молчания внутри окна наблюдения;
-        L(u) — «время молчания» от последнего события до t1;
-        E(u) — доля активных дней (active_days / total_days);
-        признак C3 ⇔ (S(u) ≥ θ_s ИЛИ L(u) ≥ θ_l) И E(u) ≤ θ_e.
-
-  К4. Периферийность в структуре графа (уточняющий критерий):
-        PageRank(u) ≤ percentile_p и Closeness(u) ≤ θ_c — u лежит на
-        периферии гигантской компоненты связности.
-
-Итоговая классификация — взвешенная оценка «риска изоляции»:
-
-        IsolationScore(u) = Σ_i β_i · f_i(u),  f_i ∈ [0..1] — нормированные
-        степени нарушения каждого критерия, β_i — веса (настраиваются).
-
-Пользователь признаётся изолированным, если:
-    IsolationScore(u) ≥ threshold  И  выполнено не менее k обязательных
-    базовых критериев (К1, К2 или К3) — это отсекает ложные срабатывания у
-    «интровертных, но включённых» сотрудников (мало пишут, но оперативно
-    отвечают и получают персональные сообщения).
-
-Отличия от наивного правила «degree = 0»: алгоритм выявляет частичную
-(функциональную) изоляцию, учитывает направление потоков и деградацию
-активности во времени.
-"""
+"""Алгоритм выявления коммуникативной изоляции"""
 
 from __future__ import annotations
 
@@ -56,26 +14,31 @@ from .models import CommunicationGraph
 
 @dataclass
 class IsolationConfig:
-    """Пороги и веса алгоритма (калибруются на тестовых датасетах)."""
+    """Пороги и веса алгоритма"""
 
-    # --- окно анализа
+    # окно анализа по умолчанию
     window_days: int = 7
-    # --- К1: дефицит исходящей инициативы
+
+    # К1: дефицит исходящей инициативы
     theta_a: float = 0.5  # мин. исходящих сообщений в сутки за окно
     theta_d: int = 2  # мин. уникальных адресатов за всё наблюдение
-    # --- К2: асимметрия направленности (односторонние контакты)
+
+    # К2: асимметрия направленности (односторонние контакты)
     theta_r: float = 0.15  # мин. индекс взаимности потока R(u)
-    mu_out: int = 30  # «норма» объёма исходящих (для f2)
-    mu_in: int = 60  # «норма» объёма входящих (для f2)
+    mu_out: int = 30  # норма объёма исходящих
+    mu_in: int = 60  # норма объёма входящих
     theta_m: int = 2  # мин. число взаимных диалогических партнёров
-    # --- К3: временная фрагментация
+
+    # К3: временная фрагментация
     theta_s: float = 5.0  # макс. допустимая пауза молчания, дней
     theta_l: float = 4.0  # макс. время молчания до конца наблюдения
     theta_e: float = 0.5  # мин. доля активных дней
-    # --- К4: периферийность
+
+    # К4: периферийность
     pagerank_percentile: float = 10.0  # нижний перцентиль PageRank
     theta_c: float = 0.15  # мин. closeness centrality
-    # --- агрегирование
+
+    # агрегирование
     weights: tuple[float, float, float, float] = (0.30, 0.40, 0.25, 0.05)
     score_threshold: float = 0.30
     required_criteria: int = 1  # минимум из {К1, К2, К3}
@@ -160,7 +123,7 @@ def detect_isolated_users(
     for u, m in metrics.items():
         a = IsolationAssessment(user=u, metrics=m)
 
-        # ---- обнаружение «ботов»/каналов оповещений
+        # обнаружение ботов/каналов оповещений
         out_deg_share = (m.out_degree / (n - 1)) if n > 1 else 0.0
         if (
             cfg.exclude_bots
@@ -172,7 +135,7 @@ def detect_isolated_users(
             assessments.append(a)
             continue
 
-        # ================= К1: дефицит исходящей инициативы ================
+        # К1: дефицит исходящей инициативы
         win_out = sum(
             sum(ts >= win_start for ts in d["timestamps"])
             for _, _, d in g.out_edges(u, data=True)
@@ -190,21 +153,20 @@ def detect_isolated_users(
                 f"({avg_out_per_day:.2f} msg/day, out-degree={m.out_degree})"
             )
 
-        # ============ К2: асимметрия направленных потоков ==================
-        # Учитывается ИМЕНАПРАВЛЕННОСТЬ: ответные рёбра v→u (коллега ответил
-        # пользователю u) — признак включённого диалога; односторонние потоки
-        # (монологи без отклика или только групповой шум) — признак изоляции.
+        # К2: асимметрия направленных потоков
         response_personal = sum(
             d["reply_weight"]
             for v, _, d in g.in_edges(u, data=True)
             if v != "bot_notice" and g.has_edge(u, v)
-        )  # replies from people with whom u has a two-way connection
+        )
+
         reciprocity_idx = min(m.personal_in_weight, m.personal_out_weight) / (
             m.personal_in_weight + m.personal_out_weight + 1
         )
         low_volume = (
             m.personal_out_weight < cfg.mu_out and m.personal_in_weight < cfg.mu_in
         )  # почти нет персональной переписки (кроме группового шума)
+
         no_dialogue = response_personal < 3 and m.mutual_partners <= cfg.theta_m
         a.criterion_c2 = (reciprocity_idx <= cfg.theta_r or low_volume) and no_dialogue
         asym = _clip01(1 - reciprocity_idx / max(cfg.theta_r, 1e-9))
@@ -228,7 +190,7 @@ def detect_isolated_users(
                 f"personal responses={response_personal} → {kind}"
             )
 
-        # =============== К3: временная фрагментация ========================
+        # К3: временная фрагментация
         # Оценивается деградация АКТИВНОСТИ ВО ВРЕМЕНИ: сравнение средней
         # исходящей активности в первом и последнем окне наблюдения.
         active_ratio = m.active_days / total_days if total_days else 0.0
@@ -263,7 +225,7 @@ def detect_isolated_users(
                 f"active days ratio={active_ratio:.2f})"
             )
 
-        # ================== К4: периферийность =============================
+        # К4: периферийность
         if u in giant:
             a.criterion_c4 = m.pagerank <= pr_cut and m.closeness <= cfg.theta_c
             a.f4 = _clip01(
@@ -276,7 +238,7 @@ def detect_isolated_users(
                 f"closeness={m.closeness:.3f})"
             )
 
-        # =================== итоговый скоринг ==============================
+        # итоговый скоринг
         b1, b2, b3, b4 = cfg.weights
         a.score = b1 * a.f1 + b2 * a.f2 + b3 * a.f3 + b4 * a.f4
         base_hits = int(a.criterion_c1) + int(a.criterion_c2) + int(a.criterion_c3)

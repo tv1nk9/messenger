@@ -1,27 +1,16 @@
-"""SNA-метрики для графа коммуникаций (задачи 1 и 2).
+"""Метрики для графа коммуникаций
 
 Реализованы классические метрики анализа социальных сетей, применяемые к
 ориентированному взвешенному графу переписки:
 
-    * degree centrality (in/out/total) — интенсивность контактов;
+    * degree centrality (in/out/total)  — интенсивность контактов;
     * weighted in/out degree            — объём сообщений;
-    * betweenness centrality            — роль «мостика» между группами;
-    * closeness centrality (dijkstra)   — удалённость от остальных;
-    * eigenvector / PageRank            — «престиж» через связи с влиятельными;
+    * betweenness centrality            — роль мостика между группами;
+    * closeness centrality              — удалённость от остальных;
+    * PageRank                          — престиж через связи с влиятельными;
     * clustering coefficient            — транзитивность локального окружения;
     * reciprocity                       — доля взаимных диалогов;
     * плотность, компоненты связности   — глобальные характеристики.
-
-Ограничения классических SNA-метрик при работе с мессенджерами
-(обоснование необходимости авторского алгоритма, задача 1):
-    1. Метрики не различают «шумовую» массовую рассылку и осмысленный диалог
-       (high out-degree без входящих ответов — спам/оповещения).
-    2. Degree-метрики чувствительны к объёму, но игнорируют временные разрывы:
-       сотрудник мог написать 100 сообщений в первый день недели и замолчать.
-    3. Betweenness/Closeness на направленных разреженных графах нестабильны
-       при малом числе рёбер и не учитывают направление «кто инициирует».
-    4. Классическая изоляция = нулевая степень, что не выявляет частичную
-       («функциональную») изоляцию: формально присутствует, фактически — нет.
 """
 
 from __future__ import annotations
@@ -47,8 +36,8 @@ class NodeMetrics:
     personal_in_weight: int = 0
     total_weight: int = 0
     mutual_partners: int = 0  # партнёры с двусторонней связью
-    reply_in_weight: int = 0  # ответов ПРИШЛО пользователю (v→u reply_weight? см. ниже)
-    reply_out_weight: int = 0  # ответов ОТПРАВИЛ пользователь
+    reply_in_weight: int = 0  # ответов ПРИШЛО пользователю (для групповых чатов)
+    reply_out_weight: int = 0  # ответов ОТПРАВИЛ пользователь (для групповых чатов)
     degree_centrality: float = 0.0
     betweenness: float = 0.0
     closeness: float = 0.0
@@ -60,7 +49,7 @@ class NodeMetrics:
         default_factory=list
     )  # межсообщенческие паузы (дни)
     max_silence_days: float = 0.0
-    mean_burstiness: float = 0.0  # неравномерность потока сообщений (Fano-подобная)
+    mean_burstiness: float = 0.0  # неравномерность потока сообщений
 
 
 def _undigraph(g: nx.DiGraph) -> nx.Graph:
@@ -77,10 +66,8 @@ def compute_node_metrics(cg: CommunicationGraph) -> dict[str, NodeMetrics]:
     und = _undigraph(g)
     betweenness = nx.betweenness_centrality(g)
     try:
-        # Closeness describes structural proximity, independent of message
-        # direction; direction is handled separately by in/out features.
         closeness = nx.closeness_centrality(und)
-    except Exception:  # pragma: no cover - пустой граф
+    except Exception:
         closeness = {u: 0.0 for u in users}
     pagerank = nx.pagerank(g, weight="weight")
     clustering = nx.clustering(und)
@@ -124,7 +111,7 @@ def compute_node_metrics(cg: CommunicationGraph) -> dict[str, NodeMetrics]:
         # Временные признаки по исходящим сообщениям пользователя.
         ts = sorted(msg.timestamp for msg in cg.messages if msg.sender == u)
         all_ts: list = list(ts)
-        # если исходящих нет — используем входящие события как «присутствие»
+        # если исходящих нет - используем входящие события как присутствие
         if not all_ts:
             all_ts = sorted(
                 t for _, v, d in g.in_edges(u, data=True) for t in d["timestamps"]

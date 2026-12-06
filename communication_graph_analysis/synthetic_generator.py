@@ -1,7 +1,4 @@
-"""Генератор синтетических датасетов коммуникаций (задача 4).
-
-Формирует тестовые наборы с известной разметкой («ground truth»), чтобы
-количественно оценить точность алгоритма изоляции (precision/recall/F1).
+"""Генератор синтетических датасетов коммуникаций
 
 Профили сотрудников:
     * "active"     — регулярная двусторонняя переписка, несколько партнёров;
@@ -87,10 +84,7 @@ def generate_synthetic_dataset(
             )
         )
 
-    # --- активные и хабы: устойчивая взаимная переписка весь период.
-    # Ответы (reply) генерируются ТОЛЬКО внутри пар «active/hub ↔ active/hub»,
-    # чтобы peripheral/ignored-сотрудники не получали диалогических связей
-    # (иначе ground truth был бы нарушен).
+    # активные и хабы: устойчивая взаимная переписка весь период.
     core = [u for u, p in users.items() if p in ("active", "hub")]
     ignored_users = [u for u, p in users.items() if p == "ignored"]
     non_isolated = [
@@ -117,7 +111,7 @@ def generate_synthetic_dataset(
         for _ in range(int(days * rng.uniform(0.5, 1.5))):
             push(u, None, "team_general", rnd_time(start, end), EVENT_GROUP)
 
-    # --- интроверты: редко пишут первыми, но получают персональные DM от
+    # интроверты: редко пишут первыми, но получают персональные DM от
     # нескольких коллег и оперативно отвечают (reply) — включены в сеть.
     for u, prof in users.items():
         if prof != "introvert":
@@ -136,7 +130,7 @@ def generate_synthetic_dataset(
                         u, buddy, f"dm_{min(u, buddy)}_{max(u, buddy)}", t2, EVENT_REPLY
                     )
 
-    # --- drifting: первая часть периода активна, затем длительное молчание
+    # drifting: первая часть периода активна, затем длительное молчание
     for u, prof in users.items():
         if prof != "drifting":
             continue
@@ -153,14 +147,14 @@ def generate_synthetic_dataset(
         # по степени, но временные признаки деградированы
         push(u, None, "team_general", end - timedelta(hours=6), EVENT_GROUP)
 
-    # --- peripheral: только получатель групповых оповещений, сам почти молчит
+    # peripheral: только получатель групповых оповещений, сам почти молчит
     for u, prof in users.items():
         if prof != "peripheral":
             continue
         if rng.random() < 0.3:  # изредка одиночное сообщение в группу
             push(u, None, "team_general", rnd_time(start, end), EVENT_GROUP)
 
-    # --- ignored: много пишет коллегам, но НЕ получает ни одного ответа.
+    # ignored: много пишет коллегам, но НЕ получает ни одного ответа.
     # Чтобы в его адрес не возникало ответных рёбер, активные сотрудники
     # выбирают партнёров только внутри ядра (core), а «игнорируемые» пишут
     # регулярные монологи в пустоту (~1 сообщение в день на адресата).
@@ -174,7 +168,7 @@ def generate_synthetic_dataset(
                 t = rnd_time(start, end)
                 push(u, tg, f"dm_{min(u, tg)}_{max(u, tg)}", t, EVENT_DIRECT)
 
-    # --- bot: рассылка всем без ответного потока
+    # bot: рассылка всем без ответного потока
     if with_bot:
         for v in names:
             for _ in range(rng.randint(1, 3)):

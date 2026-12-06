@@ -1,16 +1,14 @@
-"""Сценарий проведения эксперимента (задача 4): демонстрация эффективности.
+"""Сценарий проведения эксперимента
 
 Запуск из корня репозитория:
-
     python -m communication_graph_analysis.run_research [--days 30] [--seed 42]
 
 Результаты складываются в communication_graph_analysis/results/:
     * metrics_global.json     — глобальные SNA-метрики датасета;
     * isolation_report.csv    — оценки по каждому сотруднику;
-    * confusion_matrix.csv    — TP/FP/FN/TN относительно ground truth;
     * baseline_comparison.csv — сравнение с наивными базлайнами;
     * graph.png, scores.png   — визуализации;
-    * messages.csv            — выгрузка синтетического лога переписки.
+    * messages.csv            — выгрузка лога переписки.
 """
 
 from __future__ import annotations
@@ -31,9 +29,8 @@ from .visualize import plot_communication_graph, plot_isolation_scores
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
-# --------------------------------------------------------------- baselines
 def baseline_zero_degree(cg, labels) -> set[str]:
-    """Классический SNA-критерий: изолирован ⇔ полная степень = 0."""
+    """Классический SNA-критерий: изолирован, если полная степень = 0."""
     g = cg.graph
     return {u for u in g.nodes() if g.in_degree(u) == 0 and g.out_degree(u) == 0}
 
@@ -75,7 +72,6 @@ def evaluate(pred: set[str], labels: dict) -> dict:
     }
 
 
-# ------------------------------------------------------------------ main
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--days", type=int, default=30)
@@ -89,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     print("по графу взаимодействий в мессенджере")
     print("=" * 78)
 
-    # --- Шаг 1. Формирование тестового набора данных (задача 4)
+    # Шаг 1. Формирование тестового набора данных
     print("\n[1] Генерация синтетического датасета коммуникаций…")
     cg, labels = generate_synthetic_dataset(
         days=args.days, seed=args.seed, with_bot=True
@@ -104,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     save_messages_csv(cg.messages, csv_path)
     print(f"    Лог переписки сохранён: {csv_path}")
 
-    # --- Шаг 2. Графовая модель и метрики (задачи 1–2)
+    # Шаг 2. Графовая модель и метрики
     print("\n[2] Расчёт SNA-метрик графа коммуникаций…")
     gm = compute_global_metrics(cg)
     gm_dict = asdict(gm)
@@ -118,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     metrics_df.to_csv(RESULTS_DIR / "node_metrics.csv")
     print(f"    Метрики {metrics_df.shape[0]} узлов → results/node_metrics.csv")
 
-    # --- Шаг 3. Алгоритм выявления изоляции (задача 3)
+    # Шаг 3. Алгоритм выявления изоляции
     print("\n[3] Запуск алгоритма выявления коммуникативной изоляции…")
     cfg = IsolationConfig(window_days=args.window_days)
     assessments = detect_isolated_users(cg, cfg)
@@ -139,7 +135,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     print(report.drop(columns=["reasons"]).head(12)[cols].to_string())
 
-    # --- Шаг 4. Оценка эффективности и сравнение с базлайнами (задача 4)
+    # Шаг 4. Оценка эффективности и сравнение с базлайнами
     print("\n[4] Оценка эффективности (сравнение с ground truth)…")
     rows = {
         "proposed_algorithm": evaluate(isolated, labels),
@@ -170,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\n    Средний риск изоляции по профилям:")
     print(pd.DataFrame(prof_stats).T.to_string())
 
-    # --- Визуализация
+    # Визуализация
     print("\n[5] Визуализация…")
     p1 = plot_communication_graph(cg, assessments, RESULTS_DIR / "graph.png")
     p2 = plot_isolation_scores(assessments, RESULTS_DIR / "scores.png")

@@ -1,4 +1,4 @@
-"""Визуализация графа коммуникаций и результатов изоляции (задача 4).
+"""Визуализация графа коммуникаций и результатов изоляции
 
 Используется matplotlib (Agg-бэкенд, работает без дисплея). Функции
 возвращают пути к сохранённым PNG-файлам.
@@ -11,11 +11,11 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import networkx as nx  # noqa: E402
+import matplotlib.pyplot as plt
+import networkx as nx
 
-from .isolation_detector import IsolationAssessment  # noqa: E402
-from .models import CommunicationGraph  # noqa: E402
+from .isolation_detector import IsolationAssessment
+from .models import CommunicationGraph
 
 
 def plot_communication_graph(

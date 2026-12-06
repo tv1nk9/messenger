@@ -1,24 +1,20 @@
-"""Графовая модель коммуникаций (задача 2 исследования).
+"""Графовая модель коммуникаций
 
 Описание формальной модели:
 
     G = (V, E, W, T)
     V — множество узлов (сотрудников / аккаунтов мессенджера);
-    E ⊆ V × V — множество НАПРАВЛЕННЫХ рёбер: ребро (u, v) существует, если
+    E — множество НАПРАВЛЕННЫХ рёбер: ребро (u, v) существует, если
         пользователь u отправил хотя бы одно сообщение пользователю v;
-    W: E → R+ — весовая функция (количество сообщений между парой за окно);
-    T: E → {t_1..t_n} — временные атрибуты рёбер (первое/последнее время
-        взаимодействия, посекундная активность).
+    W — весовая функция (количество сообщений между парой за окно);
+    T — временные атрибуты рёбер (первое/последнее время взаимодействия, посекундная активность).
 
 Различаются три типа коммуникационных событий:
     * direct      — личное сообщение u → v;
-    * group       — сообщение u в групповой чат (транслируется в клику
-                    участников группы, кроме автора);
-    * reply       — ответ u на сообщение v (усиливает ребро u→v:
-                    учитывается как направленный отклик, признак диалога).
+    * group       — сообщение u в групповой чат;
+    * reply       — ответ u на сообщение v.
 
-Изоляция определяется математическими критериями, реализованными в
-модуле isolation_detector.py.
+Изоляция определяется в isolation_detector.py.
 """
 
 from __future__ import annotations
@@ -41,7 +37,7 @@ VALID_EVENT_TYPES = {EVENT_DIRECT, EVENT_GROUP, EVENT_REPLY}
 
 @dataclass(frozen=True)
 class MessageRecord:
-    """Атомарное событие обмена сообщениями (строка лога мессенджера)."""
+    """Атомарное событие обмена сообщением"""
 
     sender: str
     recipient: str | None  # None для групповых сообщений
@@ -62,11 +58,11 @@ class MessageRecord:
 
 @dataclass
 class CommunicationEdge:
-    """Агрегированное направленное ребро u → v."""
+    """Направленное ребро u -> v."""
 
     source: str
     target: str
-    weight: int = 0  # число сообщений u → v
+    weight: int = 0  # число сообщений u > v
     first_seen: datetime | None = None
     last_seen: datetime | None = None
     reply_weight: int = 0  # число ответов (диалогических связей)
@@ -82,14 +78,7 @@ class CommunicationEdge:
 
 
 class CommunicationGraph:
-    """Ориентированный взвешенный граф коммуникаций + временная ось.
-
-    Параметры:
-        window_days  — размер временного окна агрегации (для скользящего
-                       анализа активности);
-        time_unit    — базовая единица дискретизации времени.
-    """
-
+    """Ориентированный взвешенный граф коммуникаций + временная ось"""
     def __init__(
         self,
         messages: Iterable[MessageRecord] = (),
@@ -99,13 +88,12 @@ class CommunicationGraph:
         self.graph = nx.DiGraph()
         self.window_days = window_days
         self._messages: list[MessageRecord] = []
+
         self._members_by_chat: dict[str, set[str]] = {}
         for chat_id, members in (chat_members or {}).items():
             self._members_by_chat[chat_id] = set(members)
+
         message_list = list(messages)
-        # Group membership is a property of the chat, not of message order.
-        # Pre-register observed participants so earlier group messages are not
-        # lost merely because a participant first appears later in the log.
         for m in message_list:
             self._members_by_chat.setdefault(m.chat_id, set()).add(m.sender)
             if m.recipient:
@@ -114,10 +102,9 @@ class CommunicationGraph:
             self.add_message(m)
 
     def register_chat_members(self, chat_id: str, members: Iterable[str]) -> None:
-        """Registers explicit chat membership before group events are added."""
+        """Регистрирует явное членство в чате перед добавлением групповых событий"""
         self._members_by_chat.setdefault(chat_id, set()).update(members)
 
-    # ------------------------------------------------------------------ build
     def add_message(self, msg: MessageRecord) -> None:
         """Добавляет событие в модель и обновляет граф."""
         self._messages.append(msg)
@@ -206,7 +193,6 @@ class CommunicationGraph:
             else nd_v["first_seen"]
         )
 
-    # ---------------------------------------------------------------- access
     @property
     def messages(self) -> list[MessageRecord]:
         return list(self._messages)
@@ -240,9 +226,8 @@ class CommunicationGraph:
                 timestamps=list(d["timestamps"]),
             )
 
-    # ------------------------------------------------------------- slicing
     def subgraph_window(self, start: datetime, end: datetime) -> "CommunicationGraph":
-        """Перестроить граф только по событам в интервале [start, end).
+        """Перестроить граф только по событиям в интервале (start, end).
 
         Используется алгоритмом изоляции для анализа временных окон.
         """
@@ -253,7 +238,7 @@ class CommunicationGraph:
         return win
 
     def mutual_pairs(self) -> list[tuple[str, str]]:
-        """Пары (u, v), u < v, между которыми есть двусторонние рёбра."""
+        """Пары (u, v) между которыми есть двусторонние рёбра."""
         out = []
         seen = set()
         for u, v in self.graph.edges():
@@ -282,7 +267,6 @@ class CommunicationGraph:
                 res[day] = res.get(day, 0) + 1
         return res
 
-    # ------------------------------------------------------------- io
     @classmethod
     def from_csv(cls, path: str | Path) -> "CommunicationGraph":
         """Загрузка из CSV: sender,recipient,chat_id,timestamp,event_type,length."""
