@@ -158,6 +158,7 @@ export default function AuthPage() {
             else showAlert(error.message || "Не удалось создать пользователя");
             Api.clearTokens();
         } finally {
+            Api.clearTokens();
             setBusy(false);
         }
     };
@@ -314,12 +315,6 @@ export default function AuthPage() {
                                 />
                                 <div className="form-text">От 4 до 16 символов</div>
                             </div>
-
-                            {createdUserId && (
-                                <div className="reg-success">
-                                    Пользователь создан. ID: <code>{createdUserId}</code>
-                                </div>
-                            )}
 
                             <button type="submit" className="btn btn-primary w-100 btn-lg mt-4" disabled={busy}>
                                 {busy ? "Создание..." : "Зарегистрировать"}
