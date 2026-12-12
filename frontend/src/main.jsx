@@ -6,6 +6,7 @@ import App from "./App";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./auth.css";
 import "./messenger.css";
+import "./analysis.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <React.StrictMode>

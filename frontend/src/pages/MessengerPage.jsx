@@ -564,6 +564,7 @@ export default function MessengerPage() {
                 onRetry={() => { reloadChatsFlag.current += 1; setReloadTick((tick) => tick + 1); }}
                 onLogout={handleLogout}
                 onOpenGroupModal={openGroupModal}
+                isAdmin={Api.isAdmin()}
             />
 
             <main className="content">

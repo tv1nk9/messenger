@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AuthPage from "./pages/AuthPage";
 import MessengerPage from "./pages/MessengerPage";
+import AnalysisPage from "./pages/AnalysisPage";
 import Api from "./api/client";
 
 /* Приватный маршрут: без токена — редирект на страницу входа */
@@ -20,6 +21,14 @@ export default function App() {
                 element={
                     <RequireAuth>
                         <MessengerPage />
+                    </RequireAuth>
+                }
+            />
+            <Route
+                path="/analysis"
+                element={
+                    <RequireAuth>
+                        <AnalysisPage />
                     </RequireAuth>
                 }
             />

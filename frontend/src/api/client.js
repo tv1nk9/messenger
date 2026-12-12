@@ -18,6 +18,7 @@
 const API_BASE = "/api/v1";
 const LOGIN_PAGE = "/login_page";
 const MAIN_PAGE = "/";
+export const ANALYSIS_PAGE = "/analysis";
 
 const STORAGE_ACCESS = "access_token";
 const STORAGE_REFRESH = "refresh_token";
@@ -205,6 +206,17 @@ export function getChatHistory(chatId, limit = 50, cursor = null) {
     return request(`/info/chat_history/${encodeURIComponent(chatId)}?limit=${limit}&cursor=${cursor}`);
 }
 
+/* ---------------- Analysis (только для администраторов) ---------------- */
+
+/**
+ * Анализ изолированности коммуникаций пользователей.
+ * GET /api/v1/analysis/isolation?days=...&window_days=...
+ */
+export function getCommunicationIsolation(days = 30, windowDays = 7) {
+    const params = new URLSearchParams({ days: String(days), window_days: String(windowDays) });
+    return request(`/analysis/isolation?${params.toString()}`);
+}
+
 /* ---------------- WebSocket ---------------- */
 
 export function wsUrl(chatId, token) {
@@ -279,6 +291,7 @@ export const Api = {
     API_BASE,
     LOGIN_PAGE,
     MAIN_PAGE,
+    ANALYSIS_PAGE,
     ApiError,
     getAccessToken,
     getRefreshToken,
@@ -298,6 +311,7 @@ export const Api = {
     findUsers,
     getUserChats,
     getChatHistory,
+    getCommunicationIsolation,
     wsUrl,
     connectChatWs
 };

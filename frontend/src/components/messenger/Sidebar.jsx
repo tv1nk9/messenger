@@ -25,6 +25,7 @@ export default function Sidebar({
     onRetry,
     onLogout,
     onOpenGroupModal,
+    isAdmin = false,
 }) {
     return (
         <aside className="sidebar">
@@ -127,6 +128,16 @@ export default function Sidebar({
                 ))}
             </div>
             <div className="sidebar-footer">
+                {isAdmin && (
+                    <a className="analysis-link" href="/analysis">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 3v18h18" />
+                            <rect x="7" y="11" width="3" height="7" rx="1" />
+                            <rect x="13" y="6" width="3" height="12" rx="1" />
+                        </svg>
+                        {" "}Анализ коммуникаций
+                    </a>
+                )}
                 <button type="button" className="btn btn-primary w-100" onClick={onOpenGroupModal}>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                         <line x1="12" y1="5" x2="12" y2="19" />
