@@ -38,9 +38,12 @@ async def analyze_isolation(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    names = await service.user_names({item.user for item in assessments})
+
     users = [
         CommunicationIsolationItem(
             user_id=item.user,
+            name=names.get(item.user),
             score=round(item.score, 4),
             isolated=item.isolated,
             is_bot=item.is_bot,

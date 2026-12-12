@@ -67,3 +67,8 @@ async def get_auth_page(request: Request):
 @app.get("/", response_class=HTMLResponse, summary="Chats page")
 async def main_page(request: Request):
     return _render_react_page(request, "Мессенджер")
+
+
+@app.get("/analysis", response_class=HTMLResponse, summary="Communication analysis page")
+async def analysis_page(request: Request):
+    return _render_react_page(request, "Анализ коммуникаций — Мессенджер")

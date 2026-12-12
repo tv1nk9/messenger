@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 from communication_graph_analysis import (
     CommunicationGraph,
@@ -13,6 +14,7 @@ from app.db.models import (
     ChatModel,
     GroupChatMemberModel,
     MessageModel,
+    UserModel
 )
 
 
@@ -21,6 +23,20 @@ class CommunicationAnalysisService:
 
     def __init__(self, session: AsyncSession):
         self._session = session
+
+    async def user_names(self, user_ids: set[str]) -> dict[str, str]:
+        """ФИО пользователей по идентификаторам (для отображения результатов)."""
+        if not user_ids:
+            return {}
+        rows = await self._session.execute(
+            select(UserModel.id, UserModel.name, UserModel.surname, UserModel.patronymic)
+            .where(UserModel.id.in_([uuid.UUID(str(user_id)) for user_id in user_ids]))
+        )
+        names: dict[str, str] = {}
+        for user_id, name, surname, patronymic in rows.all():
+            full_name = " ".join(part for part in (surname, name, patronymic) if part).strip()
+            names[str(user_id)] = full_name
+        return names
 
     async def detect_isolation(
         self,

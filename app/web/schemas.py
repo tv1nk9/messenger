@@ -124,6 +124,7 @@ class FindUsersResponse(BaseModel):
 
 class CommunicationIsolationItem(BaseModel):
     user_id: str
+    name: str | None = None
     score: float
     isolated: bool
     is_bot: bool
