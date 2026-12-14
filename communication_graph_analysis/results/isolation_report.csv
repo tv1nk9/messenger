@@ -1,0 +1,41 @@
+﻿user,score,isolated,is_bot,c1_deficit_initiative,c2_flow_asymmetry,c3_temporal_fragmentation,c4_peripherality,f1,f2,f3,f4,out_weight,in_weight,personal_out_weight,personal_in_weight,mutual_partners,max_silence_days,last_seen_gap_days,reasons
+emp_p03,0.9343,True,False,True,True,True,False,1.0,1.0,0.937,0.0,0,2,0,2,0,9.28,19.87,"К1: low outgoing initiative (0.00 msg/day, out-degree=0); К2: flow asymmetry R=0.00, personal responses=0 → negligible personal dialogue; К3: temporal fragmentation (max silence=9.3d, gap to end=19.9d, active days ratio=0.07)"
+emp_p00,0.8231,True,False,True,True,True,False,1.0,1.0,0.492,0.0,0,2,0,2,0,0.11,28.42,"К1: low outgoing initiative (0.00 msg/day, out-degree=0); К2: flow asymmetry R=0.00, personal responses=0 → negligible personal dialogue; К3: temporal fragmentation (max silence=0.1d, gap to end=28.4d, active days ratio=0.03)"
+emp_p02,0.8219,True,False,True,True,True,False,1.0,1.0,0.487,0.005,0,1,0,1,0,0.0,23.99,"К1: low outgoing initiative (0.00 msg/day, out-degree=0); К2: flow asymmetry R=0.00, personal responses=0 → negligible personal dialogue; К3: temporal fragmentation (max silence=0.0d, gap to end=24.0d, active days ratio=0.03)"
+emp_p01,0.7668,True,False,True,True,False,False,1.0,1.0,0.266,0.005,0,1,0,1,0,0.0,2.12,"К1: low outgoing initiative (0.00 msg/day, out-degree=0); К2: flow asymmetry R=0.00, personal responses=0 → negligible personal dialogue"
+emp_d00,0.4329,True,False,False,True,True,False,0.0,0.556,0.843,0.0,53,669,27,2,0,19.81,0.0,"К2: flow asymmetry R=0.07, personal responses=0 → unanswered broadcaster; К3: temporal fragmentation (max silence=19.8d, gap to end=0.0d, active days ratio=0.33)"
+emp_g01,0.3944,True,False,False,True,False,False,0.0,0.945,0.064,0.005,120,1,120,1,0,0.92,0.47,"К2: flow asymmetry R=0.01, personal responses=0 → unanswered broadcaster"
+emp_g02,0.3802,True,False,False,True,False,False,0.0,0.892,0.094,0.0,120,2,120,2,0,1.11,0.04,"К2: flow asymmetry R=0.02, personal responses=0 → unanswered broadcaster"
+emp_d01,0.3654,True,False,False,True,True,False,0.0,0.394,0.831,0.0,55,670,29,3,0,20.0,0.0,"К2: flow asymmetry R=0.09, personal responses=0 → unanswered broadcaster; К3: temporal fragmentation (max silence=20.0d, gap to end=0.0d, active days ratio=0.37)"
+emp_d02,0.3542,True,False,False,True,True,False,0.0,0.375,0.817,0.0,54,670,28,3,0,19.93,0.0,"К2: flow asymmetry R=0.09, personal responses=0 → unanswered broadcaster; К3: temporal fragmentation (max silence=19.9d, gap to end=0.0d, active days ratio=0.40)"
+emp_g00,0.349,True,False,False,True,False,False,0.0,0.839,0.054,0.0,120,3,120,3,0,1.07,0.01,"К2: flow asymmetry R=0.02, personal responses=0 → unanswered broadcaster"
+emp_d03,0.3277,True,False,False,True,True,False,0.0,0.31,0.814,0.0,51,670,25,3,0,19.92,0.0,"К2: flow asymmetry R=0.10, personal responses=0 → unanswered broadcaster; К3: temporal fragmentation (max silence=19.9d, gap to end=0.0d, active days ratio=0.40)"
+emp_i00,0.2869,False,False,False,False,False,False,0.268,0.308,0.333,0.0,30,23,30,23,3,5.95,0.08,
+emp_i02,0.2631,False,False,False,False,False,False,0.196,0.375,0.217,0.0,25,25,25,25,3,3.76,0.76,
+emp_i04,0.2477,False,False,False,False,False,False,0.196,0.258,0.342,0.0,28,33,28,33,3,3.53,2.83,
+emp_i01,0.207,False,False,False,False,False,False,0.125,0.275,0.238,0.0,25,37,25,37,3,4.09,0.89,
+emp_i03,0.2003,False,False,False,False,False,False,0.196,0.258,0.152,0.0,31,29,31,29,3,3.0,0.05,
+emp_a14,0.0386,False,False,False,False,False,False,0.0,0.0,0.154,0.0,766,749,64,108,7,1.71,0.0,
+emp_h01,0.0377,False,False,False,False,False,False,0.0,0.0,0.151,0.0,648,828,154,179,14,0.98,0.0,
+emp_a17,0.0352,False,False,False,False,False,False,0.0,0.0,0.141,0.0,885,764,79,127,10,1.4,0.0,
+emp_a06,0.0313,False,False,False,False,False,False,0.0,0.0,0.125,0.0,614,744,94,96,9,1.05,0.0,
+emp_a10,0.0253,False,False,False,False,False,False,0.0,0.0,0.101,0.0,516,722,74,71,10,2.02,0.0,
+emp_a13,0.0243,False,False,False,False,False,False,0.0,0.0,0.097,0.0,1158,685,66,59,8,1.94,0.0,
+emp_a05,0.0236,False,False,False,False,False,False,0.0,0.0,0.094,0.0,761,797,137,153,15,1.03,0.0,
+emp_a03,0.0204,False,False,False,False,False,False,0.0,0.0,0.082,0.0,456,715,66,62,8,1.63,0.0,
+emp_a00,0.0203,False,False,False,False,False,False,0.0,0.0,0.081,0.0,1182,734,90,108,9,1.36,0.0,
+emp_h00,0.0188,False,False,False,False,False,False,0.0,0.0,0.075,0.0,959,735,75,101,6,1.51,0.0,
+emp_a18,0.0188,False,False,False,False,False,False,0.0,0.0,0.075,0.0,736,789,112,145,11,1.28,0.0,
+emp_a19,0.0177,False,False,False,False,False,False,0.0,0.0,0.071,0.0,927,723,69,88,8,1.41,0.0,
+emp_a11,0.0159,False,False,False,False,False,False,0.0,0.0,0.064,0.0,604,767,110,118,8,1.27,0.0,
+emp_a07,0.0158,False,False,False,False,False,False,0.0,0.0,0.063,0.0,501,802,111,149,11,1.26,0.0,
+emp_a04,0.0148,False,False,False,False,False,False,0.0,0.0,0.059,0.0,744,768,94,125,10,1.15,0.0,
+emp_a09,0.0148,False,False,False,False,False,False,0.0,0.0,0.059,0.0,711,743,87,99,9,1.18,0.0,
+emp_a12,0.0147,False,False,False,False,False,False,0.0,0.0,0.059,0.0,1159,765,93,138,10,1.18,0.0,
+emp_a16,0.0146,False,False,False,False,False,False,0.0,0.0,0.058,0.0,1092,754,78,125,7,1.17,0.0,
+emp_a01,0.0142,False,False,False,False,False,False,0.0,0.0,0.057,0.0,1193,799,153,171,15,0.85,0.0,
+emp_a15,0.0135,False,False,False,False,False,False,0.0,0.0,0.054,0.0,686,809,114,163,12,1.04,0.0,
+emp_a08,0.0131,False,False,False,False,False,False,0.0,0.0,0.052,0.0,1142,731,102,103,12,1.05,0.0,
+emp_a02,0.0122,False,False,False,False,False,False,0.0,0.0,0.049,0.0,1127,751,113,122,9,0.98,0.0,
+emp_h02,0.0113,False,False,False,False,False,False,0.0,0.0,0.045,0.0,953,799,121,163,11,0.91,0.0,
+bot_notice,0.0,False,True,False,False,False,False,0.0,0.0,0.0,0.0,79,0,79,0,0,1.98,0.13,bot/broadcast: excluded from analysis

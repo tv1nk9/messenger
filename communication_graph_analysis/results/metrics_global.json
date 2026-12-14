@@ -1,0 +1,14 @@
+{
+  "n_users": 40,
+  "n_messages": 3611,
+  "n_edges": 785,
+  "density": 0.5032051282051282,
+  "avg_degree": 19.625,
+  "reciprocity": 0.932484076433121,
+  "n_weak_components": 1,
+  "n_strong_components": 9,
+  "largest_component_share": 1.0,
+  "avg_path_length": null,
+  "avg_clustering": 0.8446107883176849,
+  "isolated_zero_degree_share": 0.0
+}

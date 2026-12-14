@@ -1,0 +1,4 @@
+,TP,FP,FN,TN,precision,recall,f1,accuracy
+proposed_algorithm,11.0,0.0,0.0,29.0,1.0,1.0,1.0,1.0
+baseline_degree0,0.0,0.0,11.0,29.0,0.0,0.0,0.0,0.725
+baseline_low_degree_p15,7.0,0.0,4.0,29.0,1.0,0.636,0.778,0.9
